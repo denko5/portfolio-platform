@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ApiImage from '../../components/ApiImage.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getAllProjects, getProfile, getProject } from '../../lib/api';
+import { renderMarkdown } from '../../lib/markdown';
+import { canonical } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const projects = await getAllProjects();
+  return projects.map((project) => ({ params: { slug: project.slug } }));
+}
+
+const { slug } = Astro.params;
+const [profile, project, all] = await Promise.all([getProfile(), getProject(slug as string), getAllProjects()]);
+const related = all.filter((p) => p.slug !== project.slug && p.category.slug === project.category.slug).slice(0, 2);
+
+// Each case-study section appears only when it has content. Nothing is ever filled in for the owner.
+const textSections = [
+  ['Problem', project.problem],
+  ['Objectives', project.objectives],
+  ['My role', project.role],
+] as const;
+const markdownSections = [
+  ['Approach', project.approach],
+  ['Challenges', project.challenges],
+  ['Outcomes', project.outcomes],
+  ['Lessons learned', project.lessons],
+] as const;
+
+const [cover, ...otherImages] = project.images;
+const title = `${project.seo.title ?? project.title} | ${profile.name}`;
+const path = `/projects/${project.slug}/`;
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: canonical('/') },
+    { '@type': 'ListItem', position: 2, name: 'Projects', item: canonical('/projects/') },
+    { '@type': 'ListItem', position: 3, name: project.title, item: canonical(path) },
+  ],
+};
+---
+<BaseLayout title={title} description={project.seo.description ?? project.summary} path={path} ogImagePath={project.cover?.original_url} jsonLd={[breadcrumbs]}>
+  <section class="page-head">
+    <div class="container">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/">Home</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li aria-current="page">{project.title}</li>
+        </ol>
+      </nav>
+      <h1>{project.title}</h1>
+      <p class="section-lede">{project.summary}</p>
+      {project.status_label && <p class="mt-14"><span class="tag tag--accent">{project.status_label}</span></p>}
+    </div>
+  </section>
+
+  <section class="section section--navy pt-40">
+    <div class="container detail-layout">
+      <div class="detail-main">
+        {cover && (
+          <figure class="detail-hero">
+            <ApiImage image={cover} widths={[640, 960, 1280]} sizes="(min-width: 960px) 760px, 92vw" loading="eager" />
+          </figure>
+        )}
+        {cover?.is_placeholder && <p class="note">This image is a placeholder illustration, not a screenshot of the real project.</p>}
+
+        {textSections.map(([heading, text]) => text && (
+          <div class="detail-section"><h2>{heading}</h2><p class="prose">{text}</p></div>
+        ))}
+
+        {project.features.length > 0 && (
+          <div class="detail-section"><h2>Key features</h2><ul class="ticks">{project.features.map((f) => <li>{f}</li>)}</ul></div>
+        )}
+
+        {markdownSections.map(([heading, text]) => text && (
+          <div class="detail-section"><h2>{heading}</h2><div class="prose" set:html={renderMarkdown(text)} /></div>
+        ))}
+
+        {project.description_markdown && (
+          <div class="detail-section"><h2>In more detail</h2><div class="prose" set:html={renderMarkdown(project.description_markdown)} /></div>
+        )}
+
+        {otherImages.length > 0 && (
+          <div class="detail-section">
+            <h2>More images</h2>
+            <div class="gallery">
+              {otherImages.map((image) => (
+                <figure>
+                  <ApiImage image={image} widths={[640, 960, 1280]} sizes="(min-width: 960px) 760px, 92vw" />
+                  {image.is_placeholder && <figcaption>Placeholder illustration</figcaption>}
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <aside class="detail-aside" aria-label="Project facts">
+        <div class="aside-card">
+          <h2>At a glance</h2>
+          <p class="where">Category: <a href={`/projects/?category=${project.category.slug}`} class="text-link">{project.category.name}</a></p>
+          {project.technologies.length > 0 && <ul class="chips mt-14" aria-label="Technologies">{project.technologies.map((t) => <li>{t.name}</li>)}</ul>}
+        </div>
+        {(project.links.length > 0 || project.downloads.length > 0 || project.link_note) && (
+          <div class="aside-card">
+            <h2>Links</h2>
+            <div class="link-list">
+              {project.links.map((link) => <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span class="sr-only"> (opens in a new tab)</span></a>)}
+              {project.downloads.map((file) => <a href={file.url} download>{file.label}</a>)}
+            </div>
+            {project.links.length === 0 && project.downloads.length === 0 && project.link_note && <p class="where">{project.link_note}</p>}
+          </div>
+        )}
+        {project.public_note && <div class="aside-card"><p class="where">{project.public_note}</p></div>}
+      </aside>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section section--paper" aria-labelledby="related-title">
+      <div class="container">
+        <header class="section-head"><h2 class="section-title" id="related-title">Related projects</h2></header>
+        <ul class="project-grid">{related.map((p) => <ProjectCard project={p} />)}</ul>
+      </div>
+    </section>
+  )}
+</BaseLayout>

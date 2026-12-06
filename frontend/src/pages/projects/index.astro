@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getAllProjects, getProfile } from '../../lib/api';
+
+const [profile, projects] = await Promise.all([getProfile(), getAllProjects()]);
+const categories = [...new Map(projects.map((p) => [p.category.slug, p.category])).values()];
+const technologies = [...new Map(projects.flatMap((p) => p.technologies).map((t) => [t.slug, t])).values()].sort((a, b) => a.name.localeCompare(b.name));
+---
+<BaseLayout
+  title={`Projects | ${profile.name}`}
+  description="Dashboards, analysis notebooks and applications by Denis Kombe Karisa, with the problem each one solves and the technologies used."
+  path="/projects/"
+>
+  <section class="page-head">
+    <div class="container">
+      <h1>Projects</h1>
+      <p class="section-lede">Dashboards, analysis notebooks and applications. Filter by category or technology, or search by name.</p>
+    </div>
+  </section>
+
+  <section class="section section--navy pt-40" aria-label="Project list">
+    <div class="container" data-project-filter>
+      <div class="filters" role="search">
+        <div>
+          <label for="filter-search">Search</label>
+          <input id="filter-search" type="search" placeholder="Search projects" data-filter-search autocomplete="off" />
+        </div>
+        <div>
+          <label for="filter-category">Category</label>
+          <select id="filter-category" data-filter-category>
+            <option value="">All categories</option>
+            {categories.map((c) => <option value={c.slug}>{c.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="filter-tech">Technology</label>
+          <select id="filter-tech" data-filter-tech>
+            <option value="">All technologies</option>
+            {technologies.map((t) => <option value={t.slug}>{t.name}</option>)}
+          </select>
+        </div>
+      </div>
+      <p class="filter-status" data-filter-status role="status" aria-live="polite">Showing {projects.length} of {projects.length} projects</p>
+      <ul class="project-grid">
+        {projects.map((project, index) => <ProjectCard project={project} loading={index < 3 ? 'eager' : 'lazy'} />)}
+      </ul>
+      <p data-filter-empty hidden class="section-lede mt-24">No projects match these filters. Try clearing one of them.</p>
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  import '../../scripts/project-filter.ts';
+</script>

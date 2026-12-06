@@ -1,0 +1,38 @@
+---
+import ApiImage from './ApiImage.astro';
+import type { ProjectSummary } from '../lib/types';
+
+interface Props {
+  project: ProjectSummary;
+  loading?: 'lazy' | 'eager';
+}
+const { project, loading = 'lazy' } = Astro.props;
+const searchText = [project.title, project.summary, project.category.name, ...project.technologies.map((t) => t.name)].join(' ').toLowerCase();
+---
+<li
+  data-project
+  data-category={project.category.slug}
+  data-tech={project.technologies.map((t) => t.slug).join(' ')}
+  data-search={searchText}
+>
+  <article class="project-card">
+    <div class="project-media">
+      {
+        project.cover ? (
+          <ApiImage image={project.cover} sizes="(min-width: 1100px) 380px, (min-width: 720px) 45vw, 92vw" loading={loading} />
+        ) : (
+          <div class="empty-media">No image yet</div>
+        )
+      }
+      {project.cover?.is_placeholder && <span class="tag tag-left">Placeholder graphic</span>}
+      {project.status_label && <span class="tag tag-right tag--accent">{project.status_label}</span>}
+    </div>
+    <div class="project-body">
+      <h3><a href={`/projects/${project.slug}/`}>{project.title}</a></h3>
+      <p class="project-summary">{project.summary}</p>
+      <ul class="chips" aria-label="Technologies">
+        {project.technologies.slice(0, 4).map((t) => <li>{t.name}</li>)}
+      </ul>
+    </div>
+  </article>
+</li>

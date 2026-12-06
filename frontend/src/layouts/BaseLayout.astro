@@ -1,0 +1,61 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/fraunces';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getProfile } from '../lib/api';
+import { canonical, personJsonLd } from '../lib/seo';
+import { SITE_URL } from '../lib/config';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Site path of this page, such as "/projects/". Used for the canonical address. */
+  path: string;
+  ogImagePath?: string;
+  noindex?: boolean;
+  jsonLd?: object[];
+}
+
+const { title, description, path, ogImagePath, noindex = false, jsonLd = [] } = Astro.props;
+const profile = await getProfile();
+
+const metaDescription = description ?? profile.seo.description ?? profile.intro;
+const ogImage = ogImagePath ?? profile.default_og_image?.original_url;
+const ogImageUrl = ogImage ? (ogImage.startsWith('http') ? ogImage : `${SITE_URL}${ogImage}`) : undefined;
+const structuredData = [personJsonLd(profile), ...jsonLd];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical(path)} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#080D1A" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical(path)} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={metaDescription} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    {structuredData.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+    <noscript><link rel="stylesheet" href="/nojs.css" /></noscript>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <Header name={profile.name} currentPath={path} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer profile={profile} />
+  </body>
+</html>

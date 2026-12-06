@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ApiImage from '../components/ApiImage.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getProfile, getFeaturedProjects, getServices, getExperiences, getSkills, getTechnologies } from '../lib/api';
+import { period } from '../lib/format';
+
+const [profile, featured, services, experiences, skills, technologies] = await Promise.all([
+  getProfile(), getFeaturedProjects(), getServices(), getExperiences(), getSkills(), getTechnologies(),
+]);
+const banner = technologies.filter((t) => t.is_featured);
+const tiktok = profile.social_links.find((link) => link.platform === 'tiktok');
+const title = profile.seo.title ?? `${profile.name} | ${profile.headline}`;
+const [first, second] = profile.headline.split('|').map((part) => part.trim());
+---
+<BaseLayout title={title} description={profile.seo.description ?? profile.intro} path="/">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-layout">
+      <div class="hero-copy">
+        <h1 class="hero-title" id="hero-title">
+          <span>{first}</span>
+          {second && <span class="dim">{second}</span>}
+        </h1>
+        <p class="hero-lead">{profile.intro}</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="/projects/">Explore my work</a>
+          <a class="btn btn-secondary" href="#contact">Let's work together</a>
+          {profile.cv && <a class="btn btn-ghost" href={profile.cv.url} download>Download CV</a>}
+        </div>
+        <ul class="hero-social" aria-label="Social profiles">
+          {profile.social_links.map((link) => <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
+        </ul>
+      </div>
+      <aside class="id-card" aria-label="About me">
+        {profile.portrait && (
+          <div class="id-photo">
+            <ApiImage image={profile.portrait} widths={[96, 192, 260, 520]} sizes="(min-width: 960px) 260px, 96px" loading="eager" />
+          </div>
+        )}
+        <div>
+          <p class="id-name">{profile.name}</p>
+          <p class="id-roles">{profile.headline}</p>
+        </div>
+        {tiktok && profile.tiktok.followers_label && (
+          <a class="id-chip" href={tiktok.url} target="_blank" rel="noopener noreferrer">
+            <span>
+              <strong>Data with Denis</strong>
+              <small>{profile.tiktok.followers_label} followers on TikTok</small>
+            </span>
+          </a>
+        )}
+      </aside>
+    </div>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="section section--navy" aria-labelledby="featured-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 class="section-title" id="featured-title">Featured projects</h2>
+          <p class="section-lede">A selection of dashboards and systems I have built. <a href="/projects/" class="text-link">See every project</a>.</p>
+        </header>
+        <ul class="project-grid">
+          {featured.slice(0, 3).map((project) => <ProjectCard project={project} />)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {banner.length > 0 && (
+    <div class="marquee" role="region" aria-label="Technologies I work with">
+      <div class="marquee-track">
+        <ul class="marquee-group">{banner.map((t) => <li>{t.name}</li>)}</ul>
+        <ul class="marquee-group" aria-hidden="true">{banner.map((t) => <li>{t.name}</li>)}</ul>
+      </div>
+    </div>
+  )}
+
+  {services.length > 0 && (
+    <section class="section section--paper" id="services" aria-labelledby="services-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 class="section-title" id="services-title">Services</h2>
+          <p class="section-lede">Work I can take on for individuals, businesses, organizations and institutions.</p>
+        </header>
+        <div class="card-grid">
+          {services.map((service) => (
+            <article class="service">
+              <h3>{service.title}</h3>
+              <p>{service.summary}</p>
+              <ul class="ticks">{service.items.map((item) => <li>{item}</li>)}</ul>
+              {service.technologies.length > 0 && <ul class="chips" aria-label="Technologies">{service.technologies.map((t) => <li>{t.name}</li>)}</ul>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {experiences.length > 0 && (
+    <section class="section" id="experience" aria-labelledby="experience-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 class="section-title" id="experience-title">Experience</h2>
+        </header>
+        <ol class="timeline">
+          {experiences.map((job) => (
+            <li>
+              <p class="when">{period(job.start_date, job.end_date, job.is_current)}</p>
+              <h3>{job.role_title}</h3>
+              <p class="where">{job.organisation}{job.location ? `, ${job.location}` : ''}</p>
+              {job.highlights.length > 0 && <ul class="points">{job.highlights.map((point) => <li>{point}</li>)}</ul>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {skills.length > 0 && (
+    <section class="section section--paper" aria-labelledby="skills-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 class="section-title" id="skills-title">Skills and technologies</h2>
+          <p class="section-lede">The tools I use for analysis, development, databases and deployment.</p>
+        </header>
+        <div class="skills-grid">
+          {skills.map((group) => (
+            <div class="skill-group">
+              <h3>{group.name}</h3>
+              <ul class="chips">{group.skills.map((skill) => <li>{skill.name}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {profile.overcend && profile.overcend.body && (
+    <section class="section section--navy" aria-labelledby="overcend-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 class="section-title" id="overcend-title">{profile.overcend.heading ?? 'Overcend'}</h2>
+          <p class="section-lede">{profile.overcend.body}</p>
+        </header>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="contact" aria-labelledby="contact-title">
+    <div class="container contact-layout">
+      <div>
+        <h2 class="section-title" id="contact-title">Let's work together</h2>
+        <p class="section-lede">Have data to make sense of, a system to build or an application to deploy? Tell me what you are working on and I will get back to you.</p>
+      </div>
+      <ul class="contact-list">
+        {profile.contact.email && <li><a href={`mailto:${profile.contact.email}`}><span><small>Email</small>{profile.contact.email}</span></a></li>}
+        {profile.contact.whatsapp_number && <li><a href={`https://wa.me/${profile.contact.whatsapp_number}`} target="_blank" rel="noopener noreferrer"><span><small>WhatsApp</small>Message me on WhatsApp</span></a></li>}
+        {profile.social_links.map((link) => <li><a href={link.url} target="_blank" rel="noopener noreferrer"><span><small>{link.label}</small>{link.url.replace(/^https?:\/\/(www\.)?/, '')}</span></a></li>)}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

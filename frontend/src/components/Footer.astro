@@ -1,0 +1,32 @@
+---
+import { navigation } from '../lib/navigation';
+import type { Profile } from '../lib/types';
+import { initials } from '../lib/format';
+
+interface Props { profile: Profile }
+const { profile } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label={`${profile.name}, go to the top`}>
+        <span class="brand-mark" aria-hidden="true">{initials(profile.name)}</span>
+        <span class="brand-name">{profile.name}</span>
+      </a>
+      <p>{profile.headline}{profile.location ? `, based in ${profile.location}` : ''}.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="footer-links">
+        {navigation.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <ul class="footer-social" aria-label="Social profiles">
+      {profile.social_links.map((link) => <li><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
+    </ul>
+  </div>
+  <div class="container footer-bottom">
+    <p>&copy; {year} {profile.name}. All rights reserved.</p>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>

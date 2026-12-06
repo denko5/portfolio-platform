@@ -31,6 +31,16 @@ Stage 2 approval, Stage 3 design approval, Stage 4 backend, Stage 5 API, Stage 6
 
 Owner work that can run in parallel: review the 20 imported projects, write case studies, confirm facts, supply Overcend text, decide email and domain.
 
+## Stage 6 progress (frontend)
+
+- [x] Astro 7 project, typed API client, design system, base layout (verified by build and browser tests)
+- [x] Home, Projects (client-side filters) and project detail pages, 404, sitemap, robots
+- [x] Mock API for offline frontend work (`npm run mock-api`)
+- [ ] About, Services, Contact (with form) and Privacy pages
+- [ ] Insights (blog) pages, shown only when an article is published
+- [ ] Accessibility and performance review against the parity checklist
+- [ ] Publishing pipeline: queued rebuild, atomic release switch, rollback (ADR-0002)
+
 ## Stage 4 progress
 
 - [x] Local tools verified (PHP 8.4.27, Composer, Node)

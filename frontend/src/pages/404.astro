@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProfile } from '../lib/api';
+
+const profile = await getProfile();
+---
+<BaseLayout title={`Page not found | ${profile.name}`} path="/404/" noindex>
+  <section class="not-found">
+    <div class="container">
+      <p class="when">Error 404</p>
+      <h1 class="section-title">That page could not be found</h1>
+      <p class="section-lede">The address may be mistyped, or the page may have moved.</p>
+      <div class="hero-cta mt-24">
+        <a class="btn btn-primary" href="/">Go to the homepage</a>
+        <a class="btn btn-secondary" href="/projects/">Browse projects</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

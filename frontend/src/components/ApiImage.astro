@@ -1,0 +1,44 @@
+---
+import { Image } from 'astro:assets';
+import type { ApiImage } from '../lib/types';
+import { mediaUrl } from '../lib/config';
+
+interface Props {
+  image: ApiImage;
+  sizes?: string;
+  widths?: number[];
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+
+const { image, sizes = '100vw', widths = [480, 960], loading = 'lazy', class: className } = Astro.props;
+const raster = image.mime !== 'image/svg+xml' && !!image.width && !!image.height;
+---
+{
+  raster ? (
+    // Astro downloads the original from the API at build time and creates optimised variants (ADR-0003).
+    <Image
+      src={mediaUrl(image.original_url)}
+      width={image.width as number}
+      height={image.height as number}
+      alt={image.alt ?? ''}
+      widths={widths}
+      sizes={sizes}
+      format="webp"
+      loading={loading}
+      decoding="async"
+      class={className}
+    />
+  ) : (
+    // SVG placeholders are served as they are, from the same origin.
+    <img
+      src={image.original_url}
+      width={image.width ?? 960}
+      height={image.height ?? 600}
+      alt={image.alt ?? ''}
+      loading={loading}
+      decoding="async"
+      class={className}
+    />
+  )
+}
