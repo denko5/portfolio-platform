@@ -1,0 +1,18 @@
+---
+import { period } from '../lib/format';
+import type { Experience } from '../lib/types';
+
+interface Props { experiences: Experience[] }
+const { experiences } = Astro.props;
+---
+<ol class="timeline">
+  {experiences.map((job) => (
+    <li>
+      <p class="when">{period(job.start_date, job.end_date, job.is_current)}</p>
+      <h3>{job.role_title}</h3>
+      <p class="where">{job.organisation}{job.location ? `, ${job.location}` : ''}</p>
+      {job.summary && <p class="where">{job.summary}</p>}
+      {job.highlights.length > 0 && <ul class="points">{job.highlights.map((point) => <li>{point}</li>)}</ul>}
+    </li>
+  ))}
+</ol>

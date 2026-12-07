@@ -17,6 +17,7 @@ class ProfileResource extends JsonResource
             'headline' => $this->headline,
             'intro' => $this->intro_text,
             'bio_markdown' => $this->bio_markdown,
+            'privacy_markdown' => $this->privacy_markdown,
             'location' => $this->location,
             'contact' => [
                 'email' => filled($this->email) ? $this->email : null,

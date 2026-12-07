@@ -1,0 +1,13 @@
+---
+interface Props { heading?: string; text?: string }
+const { heading = "Let's work together", text = 'Tell me what you are working on and I will get back to you.' } = Astro.props;
+---
+<section class="section section--paper cta-band" aria-labelledby="cta-title">
+  <div class="container cta-inner">
+    <div>
+      <h2 class="section-title" id="cta-title">{heading}</h2>
+      <p class="section-lede">{text}</p>
+    </div>
+    <a class="btn btn-primary" href="/contact/">Send a message</a>
+  </div>
+</section>

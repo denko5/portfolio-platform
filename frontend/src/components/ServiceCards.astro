@@ -1,0 +1,16 @@
+---
+import type { Service } from '../lib/types';
+
+interface Props { services: Service[] }
+const { services } = Astro.props;
+---
+<div class="card-grid">
+  {services.map((service) => (
+    <article class="service" id={service.slug}>
+      <h3>{service.title}</h3>
+      <p>{service.summary}</p>
+      <ul class="ticks">{service.items.map((item) => <li>{item}</li>)}</ul>
+      {service.technologies.length > 0 && <ul class="chips" aria-label="Technologies">{service.technologies.map((t) => <li>{t.name}</li>)}</ul>}
+    </article>
+  ))}
+</div>

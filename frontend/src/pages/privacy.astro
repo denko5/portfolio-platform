@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProfile } from '../lib/api';
+import { renderMarkdown } from '../lib/markdown';
+
+const profile = await getProfile();
+const notice = renderMarkdown(profile.privacy_markdown);
+---
+<BaseLayout title={`Privacy notice | ${profile.name}`} description="How this website handles the personal information you send through the contact form." path="/privacy/">
+  <section class="page-head">
+    <div class="container">
+      <h1>Privacy notice</h1>
+    </div>
+  </section>
+  <section class="section section--navy pt-40" aria-label="Privacy notice">
+    <div class="container">
+      {notice ? <div class="prose prose--legal" set:html={notice} /> : <p class="prose">The privacy notice is being finalised. Until it is published, please contact me before sharing personal information.</p>}
+    </div>
+  </section>
+</BaseLayout>

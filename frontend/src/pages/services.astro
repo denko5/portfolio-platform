@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ServiceCards from '../components/ServiceCards.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getProfile, getServices } from '../lib/api';
+
+const [profile, services] = await Promise.all([getProfile(), getServices()]);
+---
+<BaseLayout
+  title={`Services | ${profile.name}`}
+  description="Data analytics, dashboards, web and software development, databases and deployment, for individuals, businesses and organizations."
+  path="/services/"
+>
+  <section class="page-head">
+    <div class="container">
+      <h1>Services</h1>
+      <p class="section-lede">Work I can take on for individuals, businesses, organizations and institutions.</p>
+    </div>
+  </section>
+
+  <section class="section section--paper" aria-label="Services">
+    <div class="container">
+      {services.length > 0 ? <ServiceCards services={services} /> : <p class="section-lede">Services will be listed here soon.</p>}
+    </div>
+  </section>
+
+  <CtaBand heading="Have a project in mind?" text="Tell me about it and I will tell you honestly whether and how I can help." />
+</BaseLayout>

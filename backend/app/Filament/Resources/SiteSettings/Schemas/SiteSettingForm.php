@@ -80,6 +80,14 @@ class SiteSettingForm
                                     ->columnSpanFull(),
                             ]),
 
+                        Tab::make('Privacy notice')
+                            ->schema([
+                                MarkdownEditor::make('privacy_markdown')
+                                    ->label('Privacy notice (shown on the Privacy page)')
+                                    ->helperText('Review this carefully before launch. It must match what the site really does and meet your obligations under the Kenya Data Protection Act, 2019.')
+                                    ->columnSpanFull(),
+                            ]),
+
                         Tab::make('SEO')
                             ->schema([
                                 TextInput::make('default_seo_title')->maxLength(70),

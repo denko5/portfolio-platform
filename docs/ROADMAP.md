@@ -36,7 +36,8 @@ Owner work that can run in parallel: review the 20 imported projects, write case
 - [x] Astro 7 project, typed API client, design system, base layout (verified by build and browser tests)
 - [x] Home, Projects (client-side filters) and project detail pages, 404, sitemap, robots
 - [x] Mock API for offline frontend work (`npm run mock-api`)
-- [ ] About, Services, Contact (with form) and Privacy pages
+- [x] About, Services, Contact (with working form) and Privacy pages (built and browser tested against the mock API)
+- [ ] Owner review of the draft privacy notice, including obligations under the Kenya Data Protection Act, 2019, before any real enquiry is accepted
 - [ ] Insights (blog) pages, shown only when an article is published
 - [ ] Accessibility and performance review against the parity checklist
 - [ ] Publishing pipeline: queued rebuild, atomic release switch, rollback (ADR-0002)

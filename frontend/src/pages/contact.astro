@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProfile } from '../lib/api';
+
+const profile = await getProfile();
+
+const enquiryTypes = [
+  ['employment', 'Employment opportunity'],
+  ['software_development', 'Software development'],
+  ['data_analytics', 'Data analytics or dashboards'],
+  ['it_support', 'IT support'],
+  ['consulting', 'Consulting'],
+  ['collaboration', 'Collaboration'],
+  ['general', 'General enquiry'],
+] as const;
+const budgets = [
+  ['not_sure', 'Not sure yet'],
+  ['small', 'Small project'],
+  ['medium', 'Medium project'],
+  ['large', 'Large project'],
+] as const;
+---
+<BaseLayout
+  title={`Contact | ${profile.name}`}
+  description="Send an enquiry about data analytics, dashboards, software development or IT support."
+  path="/contact/"
+>
+  <section class="page-head">
+    <div class="container">
+      <h1>Let's work together</h1>
+      <p class="section-lede">Tell me what you are working on. I read every message and reply personally.</p>
+    </div>
+  </section>
+
+  <section class="section section--navy pt-40" aria-label="Contact form">
+    <div class="container contact-page">
+      <div>
+        <noscript><p class="note">This form needs JavaScript. Please use one of the contact options instead.</p></noscript>
+        <form class="contact-form" id="contact-form" novalidate data-endpoint="/api/v1/contact">
+          <div class="form-alert" role="alert" tabindex="-1" data-form-alert hidden></div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="cf-name">Your name <span aria-hidden="true">*</span></label>
+              <input id="cf-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120" aria-describedby="cf-name-error" />
+              <p class="field-error" id="cf-name-error" data-error-for="name" hidden></p>
+            </div>
+            <div class="field">
+              <label for="cf-email">Email address <span aria-hidden="true">*</span></label>
+              <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="190" aria-describedby="cf-email-error" />
+              <p class="field-error" id="cf-email-error" data-error-for="email" hidden></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cf-organisation">Organisation <span class="optional">(optional)</span></label>
+            <input id="cf-organisation" name="organisation" type="text" autocomplete="organization" maxlength="160" aria-describedby="cf-organisation-error" />
+            <p class="field-error" id="cf-organisation-error" data-error-for="organisation" hidden></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="cf-type">What is this about? <span aria-hidden="true">*</span></label>
+              <select id="cf-type" name="enquiry_type" required aria-describedby="cf-type-error">
+                <option value="">Choose one</option>
+                {enquiryTypes.map(([value, label]) => <option value={value}>{label}</option>)}
+              </select>
+              <p class="field-error" id="cf-type-error" data-error-for="enquiry_type" hidden></p>
+            </div>
+            <div class="field">
+              <label for="cf-budget">Budget <span class="optional">(optional)</span></label>
+              <select id="cf-budget" name="budget_range" aria-describedby="cf-budget-error">
+                <option value="">Prefer not to say</option>
+                {budgets.map(([value, label]) => <option value={value}>{label}</option>)}
+              </select>
+              <p class="field-error" id="cf-budget-error" data-error-for="budget_range" hidden></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cf-subject">Subject <span aria-hidden="true">*</span></label>
+            <input id="cf-subject" name="subject" type="text" required minlength="3" maxlength="190" aria-describedby="cf-subject-error" />
+            <p class="field-error" id="cf-subject-error" data-error-for="subject" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="cf-message">Message <span aria-hidden="true">*</span></label>
+            <textarea id="cf-message" name="message" rows="7" required minlength="10" maxlength="5000" aria-describedby="cf-message-error cf-message-count"></textarea>
+            <p class="field-hint" id="cf-message-count" data-counter-for="message">0 of 5000 characters</p>
+            <p class="field-error" id="cf-message-error" data-error-for="message" hidden></p>
+          </div>
+
+          <!-- Honeypot: invisible to people, tempting to bots. -->
+          <div class="hp" aria-hidden="true">
+            <label for="cf-website">Leave this field empty</label>
+            <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label class="check" for="cf-privacy">
+              <input id="cf-privacy" name="privacy_accepted" type="checkbox" value="1" required aria-describedby="cf-privacy-error" />
+              <span>I have read the <a href="/privacy/" class="text-link">privacy notice</a> and agree that my details are used to reply to my enquiry. <span aria-hidden="true">*</span></span>
+            </label>
+            <p class="field-error" id="cf-privacy-error" data-error-for="privacy_accepted" hidden></p>
+          </div>
+
+          <button class="btn btn-primary" type="submit" data-submit>Send message</button>
+        </form>
+
+        <div class="form-success" data-form-success role="status" tabindex="-1" hidden>
+          <h2>Thank you, your message was sent</h2>
+          <p class="section-lede">I will reply to the email address you gave. Your reference is <strong data-reference></strong>.</p>
+          <p class="mt-24"><a class="btn btn-secondary" href="/">Back to the homepage</a></p>
+        </div>
+      </div>
+
+      <aside aria-label="Other ways to reach me">
+        <h2 class="aside-title">Prefer another way?</h2>
+        <ul class="contact-list">
+          {profile.contact.email && <li><a href={`mailto:${profile.contact.email}`}><span><small>Email</small>{profile.contact.email}</span></a></li>}
+          {profile.contact.whatsapp_number && <li><a href={`https://wa.me/${profile.contact.whatsapp_number}`} target="_blank" rel="noopener noreferrer"><span><small>WhatsApp</small>Message me on WhatsApp</span></a></li>}
+          {profile.social_links.map((link) => <li><a href={link.url} target="_blank" rel="noopener noreferrer"><span><small>{link.label}</small>{link.url.replace(/^https?:\/\/(www\.)?/, '')}</span></a></li>)}
+        </ul>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  import '../scripts/contact-form.ts';
+</script>

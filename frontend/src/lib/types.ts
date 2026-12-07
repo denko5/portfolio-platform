@@ -59,6 +59,7 @@ export interface Profile {
   headline: string;
   intro: string;
   bio_markdown: string | null;
+  privacy_markdown: string | null;
   location: string | null;
   contact: { email: string | null; phone: string | null; whatsapp_number: string | null };
   tiktok: { handle: string | null; followers_label: string | null };

@@ -57,7 +57,7 @@ const summary = ({ problem, objectives, role, approach, challenges, outcomes, le
 
 const profile = {
   name: contentData.settings.owner_name, headline: contentData.settings.headline, intro: contentData.settings.intro_text,
-  bio_markdown: contentData.settings.bio_markdown, location: contentData.settings.location,
+  bio_markdown: contentData.settings.bio_markdown, privacy_markdown: contentData.settings.privacy_markdown ?? null, location: contentData.settings.location,
   contact: { email: 'hello@example.com', phone: null, whatsapp_number: null },
   tiktok: { handle: contentData.settings.tiktok_handle, followers_label: contentData.settings.tiktok_followers_label },
   social_links: contentData.social_links.map(({ platform, label, url }) => ({ platform, label, url })),
@@ -125,7 +125,23 @@ const server = http.createServer((req, res) => {
     return found ? send(res, 200, { data: found }) : send(res, 404, { message: 'Not found.' });
   }
   if (req.method === 'POST' && route === '/contact') {
-    return send(res, 201, { message: 'Thanks, your message was received.', data: { reference: '01MOCKREFERENCE0000000000' } });
+    let raw = '';
+    req.on('data', (chunk) => { raw += chunk; });
+    req.on('end', () => {
+      let body = {};
+      try { body = JSON.parse(raw || '{}'); } catch { /* treated as empty */ }
+      const errors = {};
+      const need = { name: 'name', email: 'email', enquiry_type: 'enquiry type', subject: 'subject', message: 'message' };
+      for (const [key, label] of Object.entries(need)) if (!String(body[key] ?? '').trim()) errors[key] = [`The ${label} field is required.`];
+      if (!errors.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) errors.email = ['The email field must be a valid email address.'];
+      if (!errors.message && String(body.message).length < 10) errors.message = ['The message field must be at least 10 characters.'];
+      if (body.privacy_accepted !== true) errors.privacy_accepted = ['Please confirm that you have read the privacy notice.'];
+      if (Object.keys(errors).length) return send(res, 422, { message: 'The given data was invalid.', errors });
+      if (String(body.subject).toLowerCase().includes('ratelimit')) return send(res, 429, { message: 'Too many requests.' });
+      if (String(body.subject).toLowerCase().includes('servererror')) return send(res, 500, { message: 'Server Error' });
+      return send(res, 201, { message: 'Thanks, your message was received.', data: { reference: '01MOCKREFERENCE0000000000' } });
+    });
+    return;
   }
   return send(res, 404, { message: 'Not found.' });
 });

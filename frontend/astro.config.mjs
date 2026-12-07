@@ -19,7 +19,7 @@ const proxy = { '/api': apiUrl.origin, '/storage': apiUrl.origin };
 export default defineConfig({
   site: process.env.SITE_URL ?? 'http://localhost:4321',
   output: 'static',
-  trailingSlash: 'always',
+  trailingSlash: 'ignore',
   // External stylesheets only, so the public CSP can stay strict (docs/SECURITY.md).
   build: { inlineStylesheets: 'never' },
   integrations: [sitemap()],
