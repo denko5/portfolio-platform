@@ -40,7 +40,8 @@ Owner work that can run in parallel: review the 20 imported projects, write case
 - [ ] Owner review of the draft privacy notice, including obligations under the Kenya Data Protection Act, 2019, before any real enquiry is accepted
 - [ ] Insights (blog) pages, shown only when an article is published
 - [ ] Accessibility and performance review against the parity checklist
-- [ ] Publishing pipeline: queued rebuild, atomic release switch, rollback (ADR-0002)
+- [x] Publishing pipeline: queued rebuild, merged requests, verified build, atomic release switch, failure handling, rollback (built and unit tested; to be proven on the VPS)
+- [ ] Draft preview with signed short-lived links (ADR-0002, Stage 6b)
 
 ## Stage 4 progress
 

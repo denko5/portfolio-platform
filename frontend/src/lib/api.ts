@@ -5,9 +5,13 @@ import type {
 
 export class ApiError extends Error {}
 
-const cache = new Map<string, Promise<unknown>>();
+// During a production build the answers are kept for the whole build (one run, one consistent snapshot).
+// In development they are kept for only a couple of seconds, which is enough to share one page render but
+// short enough that content published in the admin shows up on the next refresh.
+const TTL_MS = import.meta.env.DEV ? 2_000 : Number.POSITIVE_INFINITY;
+const cache = new Map<string, { at: number; value: Promise<unknown> }>();
 
-/** GET a JSON document from the public API. Results are cached for the duration of one build. */
+/** GET a JSON document from the public API. */
 function request<T>(path: string, params: Record<string, string | number | boolean | undefined> = {}): Promise<T> {
   const url = new URL(API_BASE + path);
   for (const [key, value] of Object.entries(params)) {
@@ -15,8 +19,11 @@ function request<T>(path: string, params: Record<string, string | number | boole
   }
   const key = url.toString();
 
-  if (!cache.has(key)) {
-    cache.set(key, (async () => {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.value as Promise<T>;
+
+  {
+    const value = (async () => {
       let response: Response;
       try {
         response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
@@ -27,9 +34,12 @@ function request<T>(path: string, params: Record<string, string | number | boole
         throw new ApiError(`The API answered ${response.status} for ${url.pathname}.`);
       }
       return response.json();
-    })());
+    })();
+    // A failed request must never be remembered.
+    value.catch(() => cache.delete(key));
+    cache.set(key, { at: Date.now(), value });
+    return value as Promise<T>;
   }
-  return cache.get(key) as Promise<T>;
 }
 
 export const getProfile = async () => (await request<{ data: Profile }>('/profile')).data;

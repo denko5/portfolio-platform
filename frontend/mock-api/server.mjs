@@ -74,6 +74,8 @@ const experiences = contentData.experiences.map((e) => ({ organisation: e.organi
 const education = contentData.education.map((e) => ({ institution: e.institution, qualification: e.qualification, start_year: e.start_year, end_year: e.end_year, description: null }));
 const certifications = contentData.certifications.map((c) => ({ title: c.title, issuer: c.issuer, issued_on: c.issued_on, credential_url: null, note: c.note }));
 const technologies = Object.keys(types).sort().map(tech);
+// Test switch: POST /__mock/services?count=0 hides all services, ?count=7 shows 7 (simulates publishing in the admin).
+let visibleServices = services.length;
 
 function paginate(items, page, perPage, base) {
   const total = items.length, last = Math.max(1, Math.ceil(total / perPage));
@@ -99,11 +101,12 @@ const server = http.createServer((req, res) => {
     const file = path.join(legacy, media[1], media[2]);
     return fs.existsSync(file) ? send(res, 200, fs.readFileSync(file), mime(file)) : send(res, 404, { message: 'Not found.' });
   }
+  if (req.method === 'POST' && p === '/__mock/services') { visibleServices = Number(q.get('count') ?? services.length); return send(res, 200, { visible: visibleServices }); }
   if (!p.startsWith('/api/v1')) return send(res, 404, { message: 'Not found.' });
   const route = p.slice('/api/v1'.length);
 
   if (route === '/profile') return send(res, 200, { data: profile });
-  if (route === '/services') return send(res, 200, { data: services });
+  if (route === '/services') return send(res, 200, { data: services.slice(0, visibleServices) });
   if (route === '/skills') return send(res, 200, { data: skills });
   if (route === '/experiences') return send(res, 200, { data: experiences });
   if (route === '/education') return send(res, 200, { data: education });

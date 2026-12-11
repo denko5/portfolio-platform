@@ -5,7 +5,7 @@ Each ADR records one decision: context, decision, consequences. Status is `Accep
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-decoupled-monorepo-astro-static.md) | Decoupled monorepo with Astro static generation | Accepted |
-| [0002](0002-publishing-pipeline.md) | Publishing pipeline and draft preview | Proposed (spikes in Stage 4 and 6b) |
+| [0002](0002-publishing-pipeline.md) | Publishing pipeline and draft preview | Accepted for build, switch, failure and rollback; VPS build and preview still to confirm |
 | [0003](0003-media-management.md) | Media management with Spatie and Astro | Proposed (verify compatibility) |
 | [0004](0004-articles-markdown.md) | Articles stored as Markdown | Accepted |
 | [0005](0005-release-1-scope-and-single-admin.md) | Release 1 scope, single administrator | Accepted |

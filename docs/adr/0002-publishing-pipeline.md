@@ -1,6 +1,6 @@
 # ADR-0002: Publishing pipeline and draft preview
 
-Status: Proposed. Confirm with spikes in Stage 4 (build on the target environment) and Stage 6b (preview).
+Status: Accepted for the build, switch, failure and rollback parts (implemented and tested locally, November 2026). Still to confirm: a build on the target VPS (Stage 8) and draft preview (Stage 6b).
 
 ## Context
 A static site must be rebuilt when content changes. Rebuilds must be safe: no public trigger, no overlapping builds, no broken live site, and a way back.

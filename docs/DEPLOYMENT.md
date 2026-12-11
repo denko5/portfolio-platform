@@ -79,6 +79,38 @@ Uptime check on the homepage and `/api/v1/profile`, error tracking, build failur
 - Check bounce handling and test delivery to major mailbox providers.
 - Verify Contabo's current outbound mail restrictions (for example blocked SMTP ports) before choosing a provider. Prefer an HTTPS API provider if SMTP is restricted. Tracked in ADR-0007.
 
+## 9b. Publishing pipeline operations (implemented)
+
+Content is published from the admin. The site is then rebuilt on the server by the queue worker.
+
+**How it works**
+
+1. A change to published content (or **Site publishing**, then **Publish site now**) creates a build request. Automatic requests wait about a minute and are merged, so a burst of edits is one build. Edits to drafts never cause a build.
+2. The queue worker runs `npm run build` into a new folder, `releases/<timestamp>`, reading content from the API.
+3. The build is checked (homepage, 404 page, sitemap, robots file, at least three pages). Only then is the `current` link switched to it in one step.
+4. If anything fails, the build folder is removed, the previous version stays live, the admin shows the reason, and an email goes to the notification address.
+5. The newest releases are kept (default 5) so you can go back from **Site publishing** or with `php artisan site:rollback`.
+
+**Settings (`backend/.env`)**
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `SITE_AUTO_REBUILD` | Rebuild automatically when published content changes | `false` (set `true` on the server) |
+| `SITE_ROOT` | Folder holding `releases/` and `current` | `backend/storage/app/site` (server: `/var/www/portfolio`) |
+| `SITE_FRONTEND_PATH` | Where the Astro project is | `../frontend` |
+| `SITE_BUILD_API_URL` | Where the build reads content | `APP_URL` plus `/api/v1` |
+| `SITE_URL` | Public address, for canonical links and the sitemap | `APP_URL` |
+| `SITE_KEEP_RELEASES` | Versions kept for rollback | `5` |
+| `SITE_REBUILD_DEBOUNCE` | Seconds automatic requests wait to merge | `60` |
+
+**Server setup notes**
+
+- Nginx serves `root /var/www/portfolio/current;` and forwards `/api` and `/storage` to Laravel.
+- The queue worker must run all the time with a long timeout: `php artisan queue:work --timeout=1200`, supervised by systemd, restarting on failure.
+- The user running the worker needs write access to `SITE_ROOT`, and `node` and `npm` on its PATH.
+- Commands: `php artisan site:build --sync` (build now), `php artisan site:releases`, `php artisan site:rollback [release]`.
+- On Windows without link permission, a small pointer file replaces the link. This affects local testing only.
+
 ## 10. Runbook (written when the server exists)
 
 Deploy, rollback, restore from backup, rotate secrets, renew certificates, respond to a failed build.
